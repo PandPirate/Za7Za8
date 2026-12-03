@@ -1,0 +1,40 @@
+
+* Start
+
+* 安装软件
+** brew
+1. 安装
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+2. 命令
+   brew search xxx
+   brew info xxx
+   brew install xxx
+   brew install xxx --cask 安装图形app
+   brew uninstall xxx
+   brew list
+*永远不要sudo brew;brew 会自动处理权限*
+*Formulae ---- 终端app*
+*Casks    ---- 图形化app*
+
+** itemr2
+** emacs
+** VS code
+* git
+#+begin_src
+  git config
+  git config --global user.name "xxx"
+  git config --global user.email "xxx"
+  git config --global core.editor vim
+  使用ssh生成公钥，添加到github 验证 ssh -T git@github.com
+  
+#+end_src
+
+* SSH
+#+begin_src
+  生成ssh key
+  ssh-keygen -t rsa -b 4096 -C "1272403707@qq.com"
+  私钥：/Users/pirate/.ssh/id_rsa
+  公钥：/Users/pirate/.ssh/id_rsa.pub
+  把公钥复制到目标计算机 ~/.ssh/authorized_keys
+
+#+end_src
