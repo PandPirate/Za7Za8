@@ -1,4 +1,4 @@
-
+#+OPTIONS: \n:t ; 保留换行
 * Start
 
 * 安装软件
