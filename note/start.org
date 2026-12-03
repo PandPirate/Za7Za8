@@ -6,12 +6,12 @@
 1. 安装
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 2. 命令
-   brew search xxx
-   brew info xxx
-   brew install xxx
-   brew install xxx --cask 安装图形app
-   brew uninstall xxx
-   brew list
+   - brew search xxx
+   - brew info xxx
+   - brew install xxx
+   - brew install xxx --cask 安装图形app
+   - brew uninstall xxx
+   - brew list
 *永远不要sudo brew;brew 会自动处理权限*
 *Formulae ---- 终端app*
 *Casks    ---- 图形化app*
