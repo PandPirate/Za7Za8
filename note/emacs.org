@@ -1,0 +1,16 @@
+* Master Emacs in 21 Days
+
+[[https://book.emacs-china.org/#org1a23c17][21天学会Emacs]]
+
+** 安装
+
+** 按键
+1. C-h m
+2. C-h k  寻找快捷键的帮助信息
+3. C-h v  寻找变量帮助信息
+4. C-h f  寻找函数帮助信息
+   
+** org-mode
+[[https://www.cnblogs.com/Open_Source/archive/2011/07/17/2108747.html][org-mode 简明手册]]
+
+
