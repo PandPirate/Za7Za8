@@ -14,3 +14,59 @@
 [[https://www.cnblogs.com/Open_Source/archive/2011/07/17/2108747.html][org-mode 简明手册]]
 
 
+** 配置rust环境
+eglot（内置）+ rust-analyzer（rustup 组件）+ rust-ts-mode（内置）
+
+1. 装rust-analyzer
+   #+begin_src bash
+   rustup component add rust-analyzer
+   rust-analyzer --version   # 应输出 rust-analyzer 1.100.x
+  #+end_src
+2. 编译 rust 的 tree-sitter 语法库
+
+   只需一次，需要 git + C 编译器
+
+   M-x treesit-install-language-grammar RET rust RET
+
+   装到 ~/.emacs.d/tree-sitter/，Emacs 会从那里加载。验证：M-: (treesit-language-available-p 'rust) 返回 t。
+
+ 3. init.el 追加配置
+      #+begin_src elisp
+        ;;; ======================================================================
+    ;;; 9. Rust：eglot + rust-analyzer + rust-ts-mode（全部内置/rustup 自带）
+    ;;; ======================================================================
+    
+    ;; 9.1 rustup 的 bin 不在 PATH 里；从 Finder/Dock 启动的 Emacs 拿不到 shell 的 PATH，
+    ;;     必须在这里补，否则 eglot 找不到 rust-analyzer，rust-analyzer 也找不到 cargo。
+    (let ((cargo-bin (expand-file-name "~/.cargo/bin")))
+    (when (file-directory-p cargo-bin)
+      (add-to-list 'exec-path cargo-bin)
+      (setenv "PATH" (concat cargo-bin path-separator (getenv "PATH")))))
+    
+    ;; 9.2 让 rust-analyzer 用 clippy 做检查、开启全部 feature、显示类型/参数 inlay hint
+    (setq-default eglot-workspace-configuration
+                '(:rust-analyzer
+                  (:check     (:command "clippy")
+                   :cargo     (:allFeatures t)
+                   :inlayHints (:typeHints              (:enable t)
+                                :parameterHints         (:enable t)))))
+    
+    ;; 9.3 打开 .rs 自动挂 eglot；rust-ts-mode 与 rust-mode 都兼容
+    (use-package eglot
+    :ensure nil                       ; Emacs 29+ 内置
+    :hook ((rust-ts-mode . eglot-ensure)
+           (rust-mode    . eglot-ensure))
+    :bind (:map eglot-mode-map
+                ("C-c r" . eglot-rename)
+                ("C-c a" . eglot-code-actions)
+                ("C-c f" . eglot-format-buffer))
+    :custom
+    (eglot-autoshutdown t)            ; 关掉最后一个 Rust buffer 就停服务器
+    (eglot-send-changes-idle-time 0.3)); 改完 0.3s 就推给 rust-analyzer，补全/诊断更跟手
+      #+end_src
+
+4. 日常用法
+      - 跳到定义 / 找引用	M-. / M-?
+      - 格式化当前文件        C-c f
+      - 编译/运行/测试        M-x compile 后输入 cargo run、cargo test、cargo clippy
+      - 重启语言服务器        M-x eglot-reconnect
