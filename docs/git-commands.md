@@ -192,6 +192,30 @@ scripts/pikpak_share_dl.py
 > 顺便：`.gitignore` 里的规则决定哪些文件**不进**这个列表。本项目靠它忽略了 `__pycache__/`，
 > 验证方式是故意生成一个缓存文件后跑 `git status --short`，输出为空就说明忽略生效了。
 
+### `git status --ignored --short`
+
+普通 `git status --short` **看不见被忽略的文件**：它们被 `.gitignore` 挡在视野外，很容易让人以为仓库里
+就这么点东西。加 `--ignored` 才把被忽略条目也列出来，前缀是 `!!`：
+
+```bash
+git status --ignored --short
+```
+
+本项目的真实用例：被问"这个仓库里怎么有这么多文件"时，先用 `git ls-files` 数出**入库的只有 42 个**，
+再用这条命令看剩下的都在哪。输出里 11 条 `!!` 覆盖了 `downloads/`（766 MB 下载产物）、`.vps/`（VPS
+部署脚本与凭据）、`state/`（Graph token）、`管理员手册.md`、`__pycache__/` 等，另有 6 条 `??` 是
+还没决定要不要入库的部署文件。结论一目了然：**盘上 190 个文件，仓库只管 42 个**。
+
+> **坑**：它只列到**目录**这一层（`downloads/` 一行，不展开里面的 30 个文件），所以它能回答"哪些东西
+> 不让进仓库"，但**数不了文件个数**——本次 11 条 `!!` 背后其实是 135 个文件。要逐个列出来得换命令：
+>
+> ```bash
+> git ls-files --others --ignored --exclude-standard    # 逐个列被忽略的文件（本次 135 行）
+> git ls-files --others --exclude-standard              # 只列未跟踪、未被忽略的（本次 13 行）
+> ```
+>
+> 42 + 13 + 135 = 190，正好等于工作区里除 `.git/` 之外的全部文件数，可用来交叉核对忽略规则漏没漏东西。
+
 ### `git ls-files --eol`
 
 列出每个文件在**索引**和**工作区**里的换行符，以及生效的 `.gitattributes` 规则：
@@ -937,6 +961,7 @@ git --no-optional-locks status      # 不要为了优化显示去写索引
 | 读配置 / 配置来自哪 | `git config --get <键>`、`git config --list --show-origin` |
 | 看状态 | `git status`、`git status --short`、`git status -sb` |
 | 仓库跟踪了哪些文件 | `git ls-files` |
+| 被忽略的文件有哪些 | `git status --ignored --short`（只列到目录）、`git ls-files --others --ignored --exclude-standard`（逐个列） |
 | 看具体改动（工作区 / 暂存区）/ 只看统计 | `git diff -- <路径>`、`git diff --stat`、`git diff --cached` |
 | 暂存 | `git add -A`、`git add <路径>` |
 | 提交（信息从标准输入读） | `printf '%s\n' "标题" "" "正文" \| GIT_EDITOR=true git commit -F -` |
