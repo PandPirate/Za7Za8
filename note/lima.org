@@ -57,7 +57,7 @@ limactl start --name=wifi --tty=false ./scripts/lima-wifi.yaml
      cd linux
    #+end_src
 3. 配置内核
-   #+begin_bash
+   #+begin_src 
    # 复制当前内核配置
    cp /boot/config-$(uname -r) .config
    
@@ -70,19 +70,24 @@ limactl start --name=wifi --tty=false ./scripts/lima-wifi.yaml
    scripts/config -e CFG80211_DEBUGFS
    scripts/config -e MAC80211_MESH
    scripts/config -m MAC80211_HWSIM
+   # 关闭btf 音频相关模块
+   scripts/config -d SOUND
+   scripts/config -d SND
+   scripts/config -d SND_SOC
+   scripts/config -d DEBUG_INFO_BTF
    
    # 加一个明确的后缀，方便确认替换成功
    scripts/config --set-str LOCALVERSION "-wifi"
 
    # 让配置自洽
    make olddefconfig
-   #+end_bash
+   #+end_src
 4. 编译
-   #+begin_bash
+   #+begin_src 
    make -j"$(nproc)" Image modules
-   #+end_bash
+   #+end_src
 5. 安装并启动更新启动项
-   #+begin_bash
+   #+begin_src 
      sudo make modules_install
      sudo make install
 
@@ -95,8 +100,8 @@ limactl start --name=wifi --tty=false ./scripts/lima-wifi.yaml
      # 确认文件存在
      ls -lh /boot/vmlinuz-"$RELEASE" /boot/initrd.img-"$RELEASE"
      # update-grub 的输出里应该能看到新内核的启动项
-   #+end_bash
+   #+end_src
 6. 重启并验证
-   #+begin_bash
+   #+begin_src 
 sudo reboot
-   #+end_bash
+   #+end_src
