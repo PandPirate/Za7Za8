@@ -1,0 +1,53 @@
+* LKMPG The Linux Kernel Module Programming Guide
+** 基于QEMU的开发环境
+宿主机是arch Linux x86_64，quem可以理解为虚拟机。
+#+begin_src bash
+  sudo pacman -Syu
+
+  # 编译工具链（base-devel 是组，--noconfirm 表示全装）
+  sudo pacman -S --needed --noconfirm base-devel
+
+  # 内核/BusyBox 构建依赖 + QEMU + GDB
+  sudo pacman -S --needed \
+       bc bison flex libelf openssl cpio kmod perl python \
+       git curl tar xz zstd pahole gdb qemu-system-x86
+
+  # git: https://github.com/sysprog21/lkmpg
+  # devtools/setup.sh            # 下载内核+BusyBox、构建、打 initramfs
+  # devtools/boot.sh             # 启动 QEMU / --gdb
+  # devtools/build-modules.sh    # 编译 examples
+  # devtools/test-modules.sh     # 批量 insmod/rmmod
+  # devtools/kernel.config       # 最小内核配置
+  # devtools/config.defaults     # QEMU_BIN、内存、端口等
+  git clone https://github.com/sysprog21/lkmpg.git
+  cd lkmpg
+  ./devtools/setup.sh
+  ./devtools/boot.sh
+#+end_src
+*** QEMU的使用
+退出：poweroff -f 或 ctrl+a松开按下x
+*** 启用gdb
+#+begin_src  bash
+  rm -f devtools/.cache/kernel-build
+  LKMPG_NO_PREBUILT=1 ./devtools/setup.sh
+  # 编译大概需要10-15min，产物在devtools/.cache/kernel-build/vmlinux
+#+end_src
+终端调试：
+
+终端1:
+
+
+devtools/boot.sh --gdb
+
+
+# QEMU waiting for GDB on localhost:1234
+
+终端2:
+#+begin_src  bash
+gdb devtools/.cache/kernel-build/vmlinux \
+  -ex "target remote :1234" \
+  -ex "break do_init_module" \
+  -ex "continue"
+#+end_src
+
+QEMU 以 -S 暂停启动，continue 后 guest 才开始 boot；进入 guest 执行 insmod /mnt/lkmpg/examples/hello-1.ko，就会断在 do_init_module。
